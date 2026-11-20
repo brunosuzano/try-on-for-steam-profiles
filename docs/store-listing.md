@@ -18,7 +18,14 @@ Preview Steam profile backgrounds, avatars, frames, mini profiles and themes bef
 
 ## Category
 
-Fun
+Games (under Lifestyle): where people looking for Steam tools browse.
+
+## URLs
+
+- Homepage: https://github.com/brunosuzano/try-on-for-steam-profiles
+- Support: https://github.com/brunosuzano/try-on-for-steam-profiles/issues
+- Official URL: leave empty. It needs a domain verified in Google Search
+  Console, and this project has none.
 
 ## Description
 
@@ -102,6 +109,38 @@ details on screen: use a profile that's fine to show, or crop.
 4. The preset list with a few looks saved, one marked applied.
 5. A Game Profile bundle grabbed into all five rows.
 
-## Small promo tile (440×280, optional)
+## Promo tiles
 
-The icon on the panel's dark blue, with the name. Optional for submission.
+Small (440×280): the icon on the panel's dark blue, with the name and
+"Preview before you buy". The dashboard doesn't mark it optional, so supply
+it. The marquee tile (1400×560) is optional and only shown if the store
+features the extension: skip it.
+
+## Capturing and preparing images
+
+DevTools device toolbar (Ctrl+Shift+M), Responsive, 1280 x 800, device pixel
+ratio 1, then its menu > Capture screenshot. Chrome saves those as 32-bit
+PNGs, which both stores reject ("24-bit PNG, no alpha"): flatten them onto a
+solid background before uploading. Hide the display name with Inspect (a
+local edit) rather than renaming the Steam account, which shows up in its
+name history. Keep the images out of git, in `dist/screenshots/`.
+
+## Edge Add-ons: what differs
+
+Same zip, same description, same privacy answers. Register through Partner
+Center with a personal Microsoft account (Account settings > Programs >
+Microsoft Edge > Get started), account type Individual; the general partner
+sign-up asks for a company and is the wrong door.
+
+- Category: Entertainment (Edge has no Games category).
+- Website and support contact: the two URLs above. The support field is
+  public, so never an email address.
+- Description: paste the full text; the form pre-fills only the manifest's
+  one-line summary, which fails its 250-character minimum.
+- Logo: 300 x 300 (128 minimum), rendered from `icons/n-panel.svg`.
+- Search terms (7 max, 30 characters each, 21 words in all): steam profile,
+  profile background, points shop, avatar frame, steam theme, mini profile,
+  profile preview.
+- Tester access: "No, testers can access and test all functionality". Public
+  profiles and the Points Shop need no login, and Advanced > Apply on every
+  profile lets a tester try Apply anywhere.

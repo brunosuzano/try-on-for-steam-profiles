@@ -135,12 +135,13 @@ Safari is out of scope — needs a Mac, Xcode, and $99/year.
       user's own cookies, as Steam's pages do; "Report a problem" only opens
       a prefilled issue the user chooses to submit. Stays this short as long
       as the no-telemetry rule in CLAUDE.md holds.
-- [ ] Listing assets: text done in `docs/store-listing.md` (summary,
+- [x] Listing assets: text in `docs/store-listing.md` (summary,
       description, single purpose, permission justifications, data usage,
-      privacy URL, screenshot shot list). Still to do: the 1280×800
-      screenshots.
+      URLs, shot list). Five 1280×800 screenshots and the 440×280 promo
+      tile, all 24-bit PNG, kept out of git in `dist/screenshots/store/`.
 - [ ] Submit: Chrome ($5 one-time, covers all future extensions), AMO (free),
-      Edge (free)
+      Edge (free). Chrome and Edge submitted 20 November 2026 (1.59, public,
+      auto-publish), both pending review.
 - [ ] Optionally Greasy Fork for the userscript itself. Free, no review queue,
       has a donation-link field. Publishing there doesn't expose anything
       publishing an extension wouldn't — both ship readable JS, and both
