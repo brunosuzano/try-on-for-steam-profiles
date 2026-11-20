@@ -1,6 +1,6 @@
 # Roadmap
 
-Current version: **1.58** (userscript, five slots, feature-complete for
+Current version: **1.59** (userscript, five slots, feature-complete for
 Tampermonkey).
 
 ---

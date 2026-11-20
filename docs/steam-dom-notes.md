@@ -181,6 +181,13 @@ when Steam removes the dialog with the panel inside it. Never measure the panel
 to reposition it after docking — at that moment it's detached and every
 measurement reads zero.
 
+The flip side: once docked, **the panel is part of the dialog**, so every read
+of the dialog finds the panel too: its title matches `[class*="title"]`, its
+thumbnails are Steam item images, and its row labels say "Mini profile" and
+"Avatar frame". Read the dialog through `pageAll` / `pageOne` / `pageText`,
+which skip `#pp-panel`, never a bare `querySelector` or `textContent`. A bare
+one shipped in 1.58 and named every grabbed item "Try-On for Steam Profiles".
+
 **Item type detection must be structural, not textual.** Reading the modal's
 prose works only in English. Steam keeps a few semantic class names amid the
 hashed ones:

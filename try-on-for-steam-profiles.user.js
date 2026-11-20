@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Try-On for Steam Profiles
 // @namespace    https://github.com/brunosuzano/try-on-for-steam-profiles
-// @version      1.58
+// @version      1.59
 // @description  Preview Steam profile backgrounds, avatars, avatar frames, mini profiles and themes before you buy or equip them
 // @author       Bruno Moreira
 // @license      MIT
@@ -37,7 +37,7 @@
     // identically to 9.11, the abstraction fits.
     // =================================================================
 
-    const SCRIPT_VERSION = '1.58';
+    const SCRIPT_VERSION = '1.59';
     const STATE_KEY = 'ppApplied';
     const PRESETS_KEY = 'ppPresets';
     const AUTO_KEY = 'ppAuto';
@@ -2084,9 +2084,9 @@
     // the purchase text.
     function detectSlotStructural(root, mediaEl) {
         if (!root || !mediaEl) return '';
-        if (root.querySelector('[class*="miniprofile"]')) return 'miniProfile';
+        if (pageOne(root, '[class*="miniprofile"]')) return 'miniProfile';
         if (mediaEl.classList && mediaEl.classList.contains('avatar')) return 'avatar';
-        if (root.querySelector('img.avatar')) {
+        if (pageOne(root, 'img.avatar')) {
             return mediaEl.tagName === 'IMG' ? 'avatarFrame' : '';
         }
         return 'background';
@@ -2109,7 +2109,7 @@
     // description mentioning "mini profile" was enough to misfile it — and the
     // avatar's own ancestors carry no text at all to narrow it down.
     function detectSlotFromContext(mediaEl, fallbackRoot) {
-        const blob = ((fallbackRoot && fallbackRoot.textContent) || '').replace(/\s+/g, ' ');
+        const blob = (fallbackRoot ? pageText(fallbackRoot) : '').replace(/\s+/g, ' ');
         const stated = /get this ([^.]{2,60})\./i.exec(blob);
         if (stated) {
             const slot = slotFromLabel(stated[1]);
@@ -2120,7 +2120,7 @@
         // media until exactly one type matches.
         let node = mediaEl;
         for (let depth = 0; node && depth < 5; depth++) {
-            const text = node.textContent || '';
+            const text = pageText(node);
             const hits = STORE_TYPE_PATTERNS.filter(entry => entry.test.test(text));
             if (hits.length === 1) return hits[0].slot;
             node = node.parentElement;
@@ -2133,6 +2133,25 @@
             || document.querySelector('dialog[open]')
             || document.querySelector('.FullModalOverlay .ModalOverlayContent.active')
             || null;
+    }
+
+    // The panel docks inside Steam's dialog (see dockPanel), so every read of
+    // the dialog has to look past it. A plain querySelector found the panel's
+    // own .pp-title and reported the item as "Try-On for Steam Profiles".
+    function pageAll(root, selector) {
+        return Array.from(root.querySelectorAll(selector)).filter(el => !el.closest('#pp-panel'));
+    }
+
+    function pageOne(root, selector) {
+        return pageAll(root, selector)[0] || null;
+    }
+
+    // The panel is one subtree, so its text sits in one piece inside the
+    // dialog's text and can be cut out whole.
+    function pageText(root) {
+        const text = (root && root.textContent) || '';
+        const own = root && root.querySelector ? root.querySelector('#pp-panel') : null;
+        return own ? text.replace(own.textContent, ' ') : text;
     }
 
     const ITEM_ASSET = /\/community_assets\/images\/items\/(\d+)\//;
@@ -2156,7 +2175,7 @@
         // the item being previewed; the preview is always the largest thing.
         const candidates = [];
 
-        for (const video of root.querySelectorAll('video')) {
+        for (const video of pageAll(root, 'video')) {
             const clip = { kind: 'video', mp4: '', webm: '', poster: '' };
             const poster = video.getAttribute('poster') || '';
             if (inScope(poster)) clip.poster = poster;
@@ -2173,7 +2192,7 @@
             }
         }
 
-        for (const img of root.querySelectorAll('img')) {
+        for (const img of pageAll(root, 'img')) {
             const src = img.getAttribute('src') || '';
             if (!inScope(src)) continue;
             candidates.push({ value: { kind: 'image', url: src }, el: img, area: areaOf(img) });
@@ -2181,7 +2200,7 @@
 
         // Static backgrounds aren't an <img> at all — they're painted as a CSS
         // background-image on a div.
-        for (const el of root.querySelectorAll('[style*="background-image"]')) {
+        for (const el of pageAll(root, '[style*="background-image"]')) {
             const url = urlFromCssValue(el.getAttribute('style') || '');
             if (!inScope(url)) continue;
             const value = { kind: 'image', url };
@@ -2296,7 +2315,7 @@
         }
 
         const entries = [];
-        for (const img of modal.querySelectorAll('img')) {
+        for (const img of pageAll(modal, 'img')) {
             const src = img.getAttribute('src') || '';
             if (!ITEM_ASSET.test(src)) continue;
             entries.push(src.split('?')[0]);
@@ -2311,7 +2330,7 @@
     // "Summer Sale 2026". Read it from there instead of settling for
     // "Special Profile theme". It's a proper noun, so no language issue.
     function bundleTitle(modal) {
-        for (const img of modal.querySelectorAll('img')) {
+        for (const img of pageAll(modal, 'img')) {
             const src = img.getAttribute('src') || '';
             if (!ITEM_ASSET.test(src)) continue;
             let node = img.parentElement;
@@ -2334,7 +2353,7 @@
     // The first item asset in the dialog is the bundle's own cover art — a
     // better thumbnail for a Special Profile than a flat colour swatch.
     function bundleCover(modal) {
-        for (const img of modal.querySelectorAll('img')) {
+        for (const img of pageAll(modal, 'img')) {
             const src = img.getAttribute('src') || '';
             if (ITEM_ASSET.test(src)) return src.split('?')[0];
         }
@@ -2342,7 +2361,7 @@
     }
 
     function previewFrameUrl(modal) {
-        const frame = modal && modal.querySelector('iframe[src*="previewprofile=1"]');
+        const frame = modal && pageOne(modal, 'iframe[src*="previewprofile=1"]');
         const url = frame ? frame.getAttribute('src') : '';
         return url ? url.replace(/&amp;/g, '&') : '';
     }
@@ -2426,7 +2445,7 @@
             return '';
         };
 
-        for (const video of root.querySelectorAll('video')) {
+        for (const video of pageAll(root, 'video')) {
             const clip = { kind: 'video', mp4: '', webm: '', poster: '' };
             const poster = video.getAttribute('poster') || '';
             if (inScope(poster)) clip.poster = poster;
@@ -2441,21 +2460,21 @@
             claim(classifyEl(video) || 'background', clip, video);
         }
 
-        for (const img of root.querySelectorAll('img')) {
+        for (const img of pageAll(root, 'img')) {
             const src = img.getAttribute('src') || '';
             if (!inScope(src)) continue;
             claim(classifyEl(img), { kind: 'image', url: src }, img);
         }
 
         // Static backgrounds are painted as CSS, not <img>.
-        for (const el of root.querySelectorAll('[style*="background-image"]')) {
+        for (const el of pageAll(root, '[style*="background-image"]')) {
             const url = urlFromCssValue(el.getAttribute('style') || '');
             if (!inScope(url)) continue;
             claim(classifyEl(el) || 'background', { kind: 'image', url }, el);
         }
 
         // The bundle's colours, if the preview carries them.
-        const themed = root.querySelector('[style*="--gradient"], [class*="Theme"]');
+        const themed = pageOne(root, '[style*="--gradient"], [class*="Theme"]');
         if (themed) {
             const computed = window.getComputedStyle(themed);
             const vars = {};
@@ -2464,7 +2483,7 @@
                 if (value) vars[name] = value;
             }
             if (Object.keys(vars).length) {
-                const link = root.querySelector('a[href*="/points/shop/app/"]');
+                const link = pageOne(root, 'a[href*="/points/shop/app/"]');
                 const match = link ? (link.getAttribute('href') || '').match(/\/app\/(\d+)/) : null;
                 const appid = match ? match[1] : '';
                 found.theme = {
@@ -2489,7 +2508,7 @@
 
         // The item's own assets sit under /items/<appid>/. Scoping to that
         // skips your own avatar frame and the app capsule in the same modal.
-        const link = modal.querySelector('a[href*="/points/shop/app/"]');
+        const link = pageOne(modal, 'a[href*="/points/shop/app/"]');
         const appMatch = link ? (link.getAttribute('href') || '').match(/\/app\/(\d+)/) : null;
         const scope = appMatch ? new RegExp('/items/' + appMatch[1] + '/') : null;
 
@@ -2506,7 +2525,7 @@
         if (!found) return bundle ? { slotId: '', value: null, title: '', bundle } : null;
         found.bundle = bundle;
 
-        const titleNode = modal.querySelector('h1, h2, [class*="title"]');
+        const titleNode = pageOne(modal, 'h1, h2, [class*="title"]');
         found.title = titleNode ? titleNode.textContent.trim().slice(0, 60) : '';
         return found;
     }
@@ -3009,16 +3028,16 @@
             }
             lines.push('cached preview: ' + (lastStorePreview ? JSON.stringify(lastStorePreview.value) : 'none'));
             if (modal) {
-                const link = modal.querySelector('a[href*="/points/shop/app/"]');
+                const link = pageOne(modal, 'a[href*="/points/shop/app/"]');
                 lines.push('app link: ' + (link ? link.getAttribute('href') : 'none'));
-                lines.push('videos in modal: ' + modal.querySelectorAll('video').length);
-                lines.push('images in modal: ' + modal.querySelectorAll('img').length);
-                const sources = Array.from(modal.querySelectorAll('source'))
+                lines.push('videos in modal: ' + pageAll(modal, 'video').length);
+                lines.push('images in modal: ' + pageAll(modal, 'img').length);
+                const sources = pageAll(modal, 'source')
                     .map(x => x.getAttribute('src')).filter(Boolean);
                 lines.push('modal sources:\n  ' + (sources.join('\n  ') || 'none'));
             }
             if (modal) {
-                const bgEls = modal.querySelectorAll('[style*="background-image"]');
+                const bgEls = pageAll(modal, '[style*="background-image"]');
                 lines.push('modal background-image elements: ' + bgEls.length);
                 // Whether a background tiles is decided by this styling, not by
                 // its URL, so show it both as Steam wrote it and as it computes.
@@ -3058,7 +3077,7 @@
             let report = storeDiagnostics();
             const modal = storeModal();
             const urls = modal
-                ? Array.from(modal.querySelectorAll('[style*="background-image"]'))
+                ? pageAll(modal, '[style*="background-image"]')
                     .map(el => urlFromCssValue(el.getAttribute('style') || '')).filter(Boolean)
                 : [];
             for (const url of urls) report += '\nimage natural size: ' + (await imageSize(url)) + '  ' + url;
@@ -3960,20 +3979,18 @@
 
         function presetValues(p) { return p.slots || {}; }
 
-        function presetStill(p) {
+        // The preset's cover: the first slot, in SLOTS order, with anything to
+        // show, so the background whenever there is one. Still and clip come
+        // from that same slot: searched separately, a video background with
+        // no poster got the avatar frame as its resting image.
+        function presetCover(p) {
+            const values = presetValues(p);
             for (const slot of SLOTS) {
-                const still = valueStill(presetValues(p)[slot.id]);
-                if (still) return still;
+                const still = valueStill(values[slot.id]);
+                const clip = valueClip(values[slot.id]);
+                if (still || clip) return { still, clip };
             }
-            return '';
-        }
-
-        function presetClip(p) {
-            for (const slot of SLOTS) {
-                const clip = valueClip(presetValues(p)[slot.id]);
-                if (clip) return clip;
-            }
-            return '';
+            return { still: '', clip: '' };
         }
 
         function deriveName(p) {
@@ -3982,7 +3999,8 @@
                 const named = themeLabel(themeValue);
                 if (named) return named.slice(0, 30);
             }
-            const source = presetStill(p) || presetClip(p);
+            const cover = presetCover(p);
+            const source = cover.still || cover.clip;
             const file = (source || '').split('/').pop().split('?')[0];
             return file ? file.slice(0, 20) : 'Preset';
         }
@@ -4062,8 +4080,7 @@
         function buildThumb(p) {
             const thumb = document.createElement('div');
             thumb.className = 'pp-thumb';
-            const still = presetStill(p);
-            const clip = presetClip(p);
+            const { still, clip } = presetCover(p);
 
             if (clip) {
                 // Always a <video> when there's a clip, so every animated preset
