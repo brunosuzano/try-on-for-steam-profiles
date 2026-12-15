@@ -139,9 +139,11 @@ Safari is out of scope — needs a Mac, Xcode, and $99/year.
       description, single purpose, permission justifications, data usage,
       URLs, shot list). Five 1280×800 screenshots and the 440×280 promo
       tile, all 24-bit PNG, kept out of git in `dist/screenshots/store/`.
-- [ ] Submit: Chrome ($5 one-time, covers all future extensions), AMO (free),
-      Edge (free). Chrome and Edge submitted 20 November 2026 (1.59, public,
-      auto-publish), both pending review.
+- [x] Chrome Web Store: live with 1.59 (submitted 20 November 2026, public,
+      auto-publish). https://chromewebstore.google.com/detail/dijfilkmihmjgfkminkebihmohoboljf
+- [x] Edge Add-ons: live with 1.59 (submitted 20 November 2026).
+      https://microsoftedge.microsoft.com/addons/detail/oilfdbdbkpkdmlpbobfijjedgiiicimb
+- [ ] AMO (free): needs the Firefox variant above.
 - [ ] Optionally Greasy Fork for the userscript itself. Free, no review queue,
       has a donation-link field. Publishing there doesn't expose anything
       publishing an extension wouldn't — both ship readable JS, and both

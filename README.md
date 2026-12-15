@@ -13,6 +13,19 @@ on your own.
 
 ## Install
 
+**Chrome, Brave, Opera, Vivaldi:** install
+[Try-On for Steam Profiles from the Chrome Web Store](https://chromewebstore.google.com/detail/try-on-for-steam-profiles/dijfilkmihmjgfkminkebihmohoboljf).
+
+**Edge:** install
+[Try-On for Steam Profiles from Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/tryon-for-steam-profiles/oilfdbdbkpkdmlpbobfijjedgiiicimb).
+
+The extension updates itself through the store. Its presets are separate
+from the userscript's: move them with **Advanced → Export** and **Import**.
+
+### Or as a userscript
+
+Works in any browser with a userscript manager, including Firefox.
+
 1. Install the [Tampermonkey](https://www.tampermonkey.net/) browser extension.
    - In Chrome and Edge you may also need to turn on **Allow User Scripts** on
      Tampermonkey's page under `chrome://extensions` (or
